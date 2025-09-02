@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AgendaAlarme - Eng. Telmo José</title>
+    <link rel="manifest" href="manifest.json" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --gray: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+            line-height: 1.3;
+            white-space: pre-line;
+        }
+
+        .main-content {
+            padding: 25px;
+        }
+
+        .add-event-form {
+            background: var(--light);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .events-list {
+            margin-top: 30px;
+        }
+
+        .events-list h2 {
+            margin-bottom: 20px;
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+
+        .event-card {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+            transition: transform 0.2s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+        }
+
+        .event-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .event-date {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .event-description {
+            color: var(--dark);
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--gray);
+        }
+
+        .empty-state img {
+            max-width: 200px;
+            margin-bottom: 20px;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--warning);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+        }
+
+        .notification-permission {
+            background: var(--warning);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .notification-permission button {
+            background: white;
+            color: var(--warning);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            margin-top: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📅 AgendaAlarme</h1>
+            <p>LEMBRETES
+SKILLZ SOLUÇÕES</p>
+        </div>
+
+        <div class="main-content">
+            <div id="notification-permission" class="notification-permission" style="display: none;">
+                <p>🔔 Permita notificações para receber alertas dos seus eventos</p>
+                <button onclick="requestNotificationPermission()">Ativar Notificações</button>
+            </div>
+
+            <div class="add-event-form">
+                <h2>Adicionar Novo Evento</h2>
+                <form id="eventForm">
+                    <div class="form-group">
+                        <label for="eventTitle">Título do Evento</label>
+                        <input type="text" id="eventTitle" placeholder="Ex: Reunião com cliente" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventDescription">Descrição</label>
+                        <textarea id="eventDescription" placeholder="Detalhes do evento..." rows="3"></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="eventDate">Data</label>
+                            <input type="date" id="eventDate" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="eventTime">Hora</label>
+                            <input type="time" id="eventTime" required />
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="eventType">Tipo de Evento</label>
+                        <select id="eventType">
+                            <option value="meeting">Reunião</option>
+                            <option value="birthday">Aniversário</option>
+                            <option value="appointment">Compromisso</option>
+                            <option value="reminder">Lembrete</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Adicionar Evento</button>
+                </form>
+            </div>
+
+            <div class="events-list">
+                <h2>Meus Eventos Agendados</h2>
+                <div id="eventsContainer">
+                    <div class="empty-state">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ba0ccf95-ba58-4abd-bd1c-1834c372f693.png" alt="Ilustração de calendário vazio com ícone de calendário e mensagem indicando que não há eventos agendados" />
+                        <h3>Nenhum evento agendado</h3>
+                        <p>Adicione seu primeiro evento usando o formulário acima</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let events = JSON.parse(localStorage.getItem('agendaEvents')) || [];
+        let notificationInterval;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('eventDate').min = today;
+
+            // Check notification permission
+            checkNotificationPermission();
+
+            // Load events
+            renderEvents();
+
+            // Set up form submission
+            document.getElementById('eventForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                addEvent();
+            });
+
+            // Start checking for notifications
+            startNotificationChecker();
+        }
+
+        function addEvent() {
+            const title = document.getElementById('eventTitle').value;
+            const description = document.getElementById('eventDescription').value;
+            const date = document.getElementById('eventDate').value;
+            const time = document.getElementById('eventTime').value;
+            const type = document.getElementById('eventType').value;
+
+            const eventDateTime = new Date(`${date}T${time}`);
+            const now = new Date();
+
+            if (eventDateTime <= now) {
+                alert('Por favor, selecione uma data e hora futuras.');
+                return;
+            }
+
+            const event = {
+                id: Date.now(),
+                title,
+                description,
+                date: date,
+                time: time,
+                datetime: eventDateTime.getTime(),
+                type,
+                notified: false,
+            };
+
+            events.push(event);
+            saveEvents();
+            renderEvents();
+
+            // Reset form
+            document.getElementById('eventForm').reset();
+
+            alert('Evento adicionado com sucesso!');
+        }
+
+        function renderEvents() {
+            const container = document.getElementById('eventsContainer');
+
+            if (events.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/efefebed-5cf5-4c6a-b3be-cf9136162b34.png" alt="Ilustração de calendário vazio com ícone de calendário e mensagem indicando que não há eventos agendados" />
+                        <h3>Nenhum evento agendado</h3>
+                        <p>Adicione seu primeiro evento usando o formulário acima</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Sort events by date
+            events.sort((a, b) => a.datetime - b.datetime);
+
+            container.innerHTML = events
+                .map(
+                    (event) => `
+                <div class="event-card">
+                    ${
+                        isEventSoon(event)
+                            ? '<div class="notification-badge">!</div>'
+                            : ''
+                    }
+                    <div class="event-title">${event.title}</div>
+                    <div class="event-date">
+                        📅 ${formatDate(event.date)} ⏰ ${event.time}
+                        <span style="color: ${getEventTypeColor(
+                            event.type
+                        )}; margin-left: 10px;">
+                            ${getEventTypeIcon(event.type)}
+                        </span>
+                    </div>
+                    ${
+                        event.description
+                            ? `<div class="event-description">${event.description}</div>`
+                            : ''
+                    }
+                    <div class="event-actions">
+                        <button class="btn btn-danger" onclick="deleteEvent(${
+                            event.id
+                        })">
+                            🗑️ Eliminar
+                        </button>
+                    </div>
+                </div>
+            `
+                )
+                .join('');
+        }
+
+        function deleteEvent(id) {
+            if (confirm('Tem certeza que deseja eliminar este evento?')) {
+                events = events.filter((event) => event.id !== id);
+                saveEvents();
+                renderEvents();
+            }
+        }
+
+        function saveEvents() {
+            localStorage.setItem('agendaEvents', JSON.stringify(events));
+        }
+
+        function checkNotificationPermission() {
+            if ('Notification' in window) {
+                if (Notification.permission === 'default') {
+                    document.getElementById('notification-permission').style.display =
+                        'block';
+                }
+            }
+        }
+
+        function requestNotificationPermission() {
+            if ('Notification' in window) {
+                Notification.requestPermission().then((permission) => {
+                    if (permission === 'granted') {
+                        document.getElementById('notification-permission').style.display =
+                            'none';
+                        alert('Notificações ativadas com sucesso!');
+                    }
+                });
+            }
+        }
+
+        function startNotificationChecker() {
+            notificationInterval = setInterval(checkNotifications, 60000); // Check every minute
+            checkNotifications(); // Initial check
+        }
+
+        function checkNotifications() {
+            const now = new Date().getTime();
+
+            events.forEach((event) => {
+                if (!event.notified) {
+                    const eventTime = event.datetime;
+                    const timeDiff = eventTime - now;
+
+                    // Notify 30 minutes before event
+                    if (timeDiff > 0 && timeDiff <= 30 * 60 * 1000) {
+                        showNotification(event);
+                        event.notified = true;
+                    }
+
+                    // Also notify if event is happening now (within 5 minutes)
+                    if (timeDiff <= 5 * 60 * 1000 && timeDiff > -5 * 60 * 1000) {
+                        showNotification(event, true);
+                        event.notified = true;
+                    }
+                }
+            });
+
+            saveEvents();
+        }
+
+        function showNotification(event, isNow = false) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                const notification = new Notification('🔔 AgendaAlarme', {
+                    body: isNow
+                        ? `O evento "${event.title}" está a acontecer AGORA!`
+                        : `Lembrete: "${event.title}" em 30 minutos`,
+                    icon: 'https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4f4e49bf-c9c6-4c20-a47c-9de07bf450e3.png',
+                });
+
+                notification.onclick = function () {
+                    window.focus();
+                };
+            }
+        }
+
+        function isEventSoon(event) {
+            const now = new Date().getTime();
+            const eventTime = event.datetime;
+            return eventTime - now <= 60 * 60 * 1000; // Within 1 hour
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('pt-PT', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+            });
+        }
+
+        function getEventTypeIcon(type) {
+            const icons = {
+                meeting: '👥',
+                birthday: '🎂',
+                appointment: '📋',
+                reminder: '🔔',
+            };
+            return icons[type] || '📅';
+        }
+
+        function getEventTypeColor(type) {
+            const colors = {
+                meeting: '#2563eb',
+                birthday: '#10b981',
+                appointment: '#f59e0b',
+                reminder: '#ef4444',
+            };
+            return colors[type] || '#64748b';
+        }
+
+        // Service Worker registration for PWA functionality
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker
+                    .register('./sw.js')
+                    .then(function (registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function (error) {
+                        console.log('ServiceWorker registration failed: ', error);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
+</content>
+</create_file>
